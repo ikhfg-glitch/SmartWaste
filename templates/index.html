@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplikasi klasifikasi jenis sampah berbasis machine learning.">
+    <title>WasteVision | Klasifikasi Sampah</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">W</span>
+                <span>Waste<span class="brand-accent">Vision</span></span>
+            </a>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                SISTEM KLASIFIKASI AI
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    SMART WASTE DETECTION
+                </div>
+
+                <h1>Kenali sampah,<br><span>mulai dari satu foto.</span></h1>
+
+                <p class="hero-description">
+                    Unggah gambar sampah dan biarkan sistem menganalisis
+                    jenisnya menggunakan model machine learning.
+                </p>
+            </section>
+
+            {% if model_error %}
+                <div class="notice notice-warning" role="status">
+                    <span class="notice-icon">!</span>
+                    <div>
+                        <strong>Model AI belum siap</strong>
+                        <p>{{ model_error }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="notice notice-error" role="alert">
+                    <span class="notice-icon">!</span>
+                    <div>
+                        <strong>Terjadi kendala</strong>
+                        <p>{{ error }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <section class="workspace">
+                <div class="upload-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="step-label">LANGKAH 01</span>
+                            <h2>Upload gambar</h2>
+                        </div>
+                        <span class="heading-icon">↑</span>
+                    </div>
+
+                    <form action="{{ url_for('prediksi') }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <label class="upload-area" for="foto">
+                            <span class="upload-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+                                </svg>
+                            </span>
+
+                            <!-- Teks sebelum gambar dipilih -->
+                            <span class="upload-text upload-text-empty">
+                                <strong>Pilih gambar sampah</strong>
+                                <span class="upload-caption">
+                                    Klik area ini untuk memilih file dari perangkat
+                                </span>
+                            </span>
+
+                            <!-- Teks setelah gambar dipilih (diatur oleh CSS) -->
+                            <span class="upload-text upload-text-selected">
+                                <strong>&#10003; Gambar sudah dipilih</strong>
+                                <span class="upload-caption">
+                                    Klik lagi kalau mau ganti gambar
+                                </span>
+                            </span>
+
+                            <span class="file-format">JPG · JPEG · PNG · WEBP</span>
+                            <input
+                                type="file"
+                                id="foto"
+                                name="foto"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                required
+                            >
+                        </label>
+
+                        <div class="upload-info">
+                            <span>Format gambar didukung</span>
+                            <strong>Maksimal 8 MB</strong>
+                        </div>
+
+                        <button class="primary-button"
+                                type="submit"
+                                {% if model_error %}disabled{% endif %}>
+                            <span>Mulai klasifikasi</span>
+                            <span class="button-arrow">→</span>
+                        </button>
+
+                        {% if model_error %}
+                            <p class="button-note">
+                                Tombol aktif setelah file model tersedia.
+                            </p>
+                        {% else %}
+                            <p class="button-note">
+                                Hasil analisis akan muncul setelah gambar diproses.
+                            </p>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <aside class="info-card">
+                    <div class="info-top">
+                        <span class="step-label">CARA KERJA</span>
+                        <span class="info-symbol">✳</span>
+                    </div>
+
+                    <h3>Dari gambar menjadi informasi.</h3>
+                    <p class="info-description">
+                        Sistem membaca karakteristik gambar untuk memperkirakan
+                        kategori sampah.
+                    </p>
+
+                    <div class="process-list">
+                        <div class="process-item">
+                            <span class="process-number">01</span>
+                            <div>
+                                <strong>Upload gambar</strong>
+                                <span>Pilih foto sampah</span>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <span class="process-number">02</span>
+                            <div>
+                                <strong>Analisis fitur</strong>
+                                <span>Ekstraksi warna dan bentuk</span>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <span class="process-number">03</span>
+                            <div>
+                                <strong>Hasil klasifikasi</strong>
+                                <span>Prediksi setiap kategori</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-footer">
+                        <span class="footer-pulse"></span>
+                        POWERED BY MACHINE LEARNING
+                    </div>
+                </aside>
+            </section>
+
+            {% if hasil_ensemble %}
+                <section class="result-section">
+                    <div class="result-heading">
+                        <div>
+                            <span class="step-label">LANGKAH 02</span>
+                            <h2>Hasil analisis</h2>
+                        </div>
+                        <span class="result-tag">ANALISIS SELESAI</span>
+                    </div>
+
+                    <div class="result-image-card">
+                            <span class="card-overline">GAMBAR YANG DIANALISIS</span>
+                            <img src="{{ gambar }}" alt="Gambar sampah yang diunggah">
+                    </div>
+
+                    {% for e in hasil_ensemble %}
+                    <div class="ensemble-block">
+                        <div class="ensemble-heading">
+                            <h3>Hasil {{ e.judul }}</h3>
+                            <p>{{ e.algoritma }} (soft voting)</p>
+                        </div>
+
+                        <div class="prediction-card">
+                            <span class="card-overline">PREDIKSI UTAMA</span>
+                            <p class="prediction-label">Jenis sampah terdeteksi</p>
+                            <h3>{{ e.hasil.kelas }}</h3>
+                            <div class="confidence-row">
+                                <span>Tingkat keyakinan</span>
+                                <strong>{{ e.hasil.persen }}%</strong>
+                            </div>
+                            <div class="confidence-track">
+                                <span style="width: {{ e.hasil.persen }}%"></span>
+                            </div>
+
+                            {% if not e.yakin %}
+                                <div class="low-confidence">
+                                    Keyakinan model masih rendah. Coba gunakan
+                                    foto dengan pencahayaan lebih baik dan objek
+                                    yang terlihat jelas.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    <div class="probability-card">
+                        <div class="probability-heading">
+                            <div>
+                                <span class="card-overline">DISTRIBUSI PREDIKSI</span>
+                                <h3>Persentase setiap kategori</h3>
+                            </div>
+                            <span class="category-count">{{ e.semua|length }} kategori</span>
+                        </div>
+
+                        <div class="probability-list">
+                            {% for item in e.semua %}
+                                <div class="probability-item">
+                                    <div class="probability-meta">
+                                        <span class="probability-name">
+                                            <span class="category-dot {% if loop.first %}category-dot-active{% endif %}"></span>
+                                            {{ item.kelas }}
+                                        </span>
+                                        <strong>{{ item.persen }}%</strong>
+                                    </div>
+                                    <div class="probability-track">
+                                        <span
+                                            class="{% if loop.first %}probability-fill-active{% endif %}"
+                                            style="width: {{ item.persen }}%">
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    </div>
+                    {% endfor %}
+
+                    <a class="secondary-button" href="{{ url_for('index') }}">
+                        Analisis gambar lain <span>↗</span>
+                    </a>
+                </section>
+            {% endif %}
+        </main>
+
+        <footer class="footer">
+            <span>WasteVision</span>
+            <span>Web-based Waste Classification System</span>
+        </footer>
+    </div>
+</body>
+</html>
