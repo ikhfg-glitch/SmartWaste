@@ -104,6 +104,9 @@ def main():
     ensemble_weight = EnsembleDenganWeight(model_rf, model_gb, model_svm)
     ensemble_tanpa_weight = EnsembleTanpaWeight(model_rf, model_gb, model_svm)
 
+    # Tampilkan perhitungan menggunakan probabilitas aktual dari data test.
+    tampilkan_perhitungan_manual(model_rf, model_gb, model_svm, X_test, y_test)
+
     daftar_model = [
         ("Ensemble RF + GB + SVM dengan weight", ensemble_weight, MODEL_PATH),
         ("Ensemble RF + GB + SVM tanpa weight", ensemble_tanpa_weight, MODEL_RF_GB_PATH),
@@ -143,6 +146,28 @@ class EnsembleDenganWeight(EnsembleTanpaWeight):
         proba_svm = self.model_svm.predict_proba(X)
 
         return (proba_rf * WEIGHT_RF) + (proba_gb * WEIGHT_GB) + (proba_svm * WEIGHT_SVM)
+
+
+def tampilkan_perhitungan_manual(model_rf, model_gb, model_svm, X_test, y_test, indeks=0):
+    """Tampilkan hanya probabilitas aktual model untuk satu data test."""
+    x_satu = X_test[indeks].reshape(1, -1)
+
+    proba_rf = model_rf.predict_proba(x_satu)[0]
+    proba_gb = model_gb.predict_proba(x_satu)[0]
+    proba_svm = model_svm.predict_proba(x_satu)[0]
+
+    classes = model_rf.classes_
+
+    print("\n" + "=" * 70)
+    print("PROBABILITAS AKTUAL MODEL DATA TEST")
+    print("=" * 70)
+    print("Indeks data test:", indeks)
+    print("Label sebenarnya:", y_test[indeks])
+    print("Urutan kelas:", list(classes))
+    print("Probabilitas RF :", [f"{nilai:.10f}" for nilai in proba_rf])
+    print("Probabilitas GB :", [f"{nilai:.10f}" for nilai in proba_gb])
+    print("Probabilitas SVM:", [f"{nilai:.10f}" for nilai in proba_svm])
+    print("=" * 70)
 
 
 if __name__ == "__main__":
